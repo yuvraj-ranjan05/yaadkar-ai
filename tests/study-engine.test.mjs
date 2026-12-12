@@ -6,6 +6,7 @@ import {
   cosineSimilarity,
   extractiveSummary,
   keywordCoverage,
+  localISODate,
   revisionPlan,
   tfidfSearch,
 } from "../src/study-engine.js";
@@ -67,4 +68,11 @@ test("revision plan finishes before the exam", () => {
 test("cosine similarity is sane", () => {
   assert.equal(cosineSimilarity([1, 0], [1, 0]), 1);
   assert.equal(cosineSimilarity([1, 0], [0, 1]), 0);
+});
+
+test("local date does not shift to UTC yesterday", () => {
+  // 13 Dec 2026, 00:30 local time is still 13 Dec for the student,
+  // even though UTC may already or still be on another day.
+  assert.equal(localISODate(new Date(2026, 11, 13, 0, 30)), "2026-12-13");
+  assert.equal(revisionPlan("2026-12-13", "2027-01-02", 45)[0].date, "2026-12-13");
 });

@@ -5,6 +5,7 @@ import {
   extractiveSummary,
   keyConcepts,
   keywordCoverage,
+  localISODate,
   revisionPlan,
 } from "./study-engine.js";
 import { embedTexts, explainWithGemini, retrieve, semanticSimilarity } from "./ai.js";
@@ -28,7 +29,7 @@ function setStatus(message) {
   $("status").textContent = message;
 }
 
-function renderWorkspace() {
+function renderStats() {
   const words = state.text.split(/\s+/).filter(Boolean).length;
   $("stats").innerHTML = [
     [words, "words in your notes"],
@@ -36,7 +37,10 @@ function renderWorkspace() {
     [state.concepts.length, "key concepts"],
     [state.vectors ? "MiniLM" : "TF-IDF", state.vectors ? "semantic AI ready" : "offline fallback"],
   ].map(([value, label]) => `<div class="stat"><strong>${value}</strong><span>${label}</span></div>`).join("");
+}
 
+function renderWorkspace() {
+  renderStats();
   $("concepts").innerHTML = state.concepts
     .map(({ term }) => `<span class="chip">${escapeHTML(term)}</span>`).join("");
   $("summary").innerHTML = extractiveSummary(state.text)
@@ -57,7 +61,7 @@ function renderWorkspace() {
   const first = state.concepts[0]?.term ?? "the main idea";
   $("teachPrompt").textContent = `Without looking above, explain “${first}” and why it matters.`;
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localISODate();
   const plan = revisionPlan(today, $("examDate").value, $("minutes").value);
   $("plan").innerHTML = plan.map((item) => `
     <article><time>${item.date}</time><h3>${item.minutes} minutes</h3>
@@ -79,19 +83,26 @@ async function buildTutor() {
   state.concepts = keyConcepts(state.text);
   state.quiz = buildQuiz(state.text);
   state.vectors = null;
-  setStatus("Loading the in-browser MiniLM model. The first download can take a little while…");
+  // Show the study loop immediately on the labelled TF-IDF engine, then
+  // upgrade to MiniLM in the background. A slow model download should
+  // never leave a student staring at a percentage.
+  renderWorkspace();
+  setStatus("Your tutor is ready below. Loading the in-browser MiniLM model in the background…");
 
   try {
     state.vectors = await embedTexts(
       state.chunks.map((chunk) => chunk.text),
-      (percent) => setStatus(`Downloading semantic AI model… ${percent}%`),
+      (percent) => setStatus(percent >= 100
+        ? "MiniLM downloaded. Starting it in your browser…"
+        : `Your tutor is ready below. Downloading semantic AI model… ${percent}%`),
     );
+    renderStats();
     setStatus("MiniLM semantic AI is ready. Your notes stayed in this browser.");
-  } catch {
-    setStatus("The model could not load on this device, so the labelled offline TF-IDF engine is active.");
+  } catch (error) {
+    const reason = /timed out/.test(error.message) ? "it timed out while starting" : "it could not load on this device or network";
+    setStatus(`MiniLM is not active here because ${reason}, so the labelled offline TF-IDF engine is active. Everything below still works.`);
   } finally {
     $("buildBtn").disabled = false;
-    renderWorkspace();
   }
 }
 
@@ -211,4 +222,4 @@ $("teachBtn").addEventListener("click", checkTeachBack);
 
 const exam = new Date();
 exam.setDate(exam.getDate() + 20);
-$("examDate").value = exam.toISOString().slice(0, 10);
+$("examDate").value = localISODate(exam);

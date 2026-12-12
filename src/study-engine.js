@@ -213,6 +213,13 @@ export function keywordCoverage(answer, source) {
   };
 }
 
+/** Local calendar date as YYYY-MM-DD. toISOString() is UTC, which showed
+ *  yesterday's date to a student in India after midnight. */
+export function localISODate(date = new Date()) {
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 /** Spaced revision dates that always finish on or before the exam. */
 export function revisionPlan(todayISO, examISO, minutesPerDay = 45) {
   const today = new Date(`${todayISO}T12:00:00`);
@@ -226,7 +233,7 @@ export function revisionPlan(todayISO, examISO, minutesPerDay = 45) {
     const date = new Date(today);
     date.setDate(date.getDate() + offset);
     return {
-      date: date.toISOString().slice(0, 10),
+      date: localISODate(date),
       minutes: Number(minutesPerDay) || 45,
       task:
         index === 0

@@ -6,6 +6,20 @@ import { cosineSimilarity, tfidfSearch } from "./study-engine.js";
 const MODEL_ID = "onnx-community/all-MiniLM-L6-v2-ONNX";
 let extractorPromise = null;
 
+// A model that downloads but never starts (seen in a cloud browser, stuck at
+// "100%") must not hang the whole app. Every model step gets a deadline, and
+// the caller falls back to the labelled TF-IDF engine instead.
+function withTimeout(promise, milliseconds, label) {
+  let timer;
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`${label} timed out after ${Math.round(milliseconds / 1000)} seconds`)),
+      milliseconds,
+    );
+  });
+  return Promise.race([promise, deadline]).finally(() => clearTimeout(timer));
+}
+
 export async function loadEmbeddingModel(onProgress = () => {}) {
   if (!extractorPromise) {
     extractorPromise = (async () => {
@@ -13,6 +27,9 @@ export async function loadEmbeddingModel(onProgress = () => {}) {
         "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4/+esm"
       );
       return pipeline("feature-extraction", MODEL_ID, {
+        // WASM on purpose: MiniLM is small, and WebGPU shader compilation
+        // can hang in some browsers even after the download reaches 100%.
+        device: "wasm",
         dtype: "q8",
         progress_callback: (event) => {
           if (event?.status === "progress" && Number.isFinite(event.progress)) {
@@ -22,12 +39,21 @@ export async function loadEmbeddingModel(onProgress = () => {}) {
       });
     })();
   }
-  return extractorPromise;
+  try {
+    return await withTimeout(extractorPromise, 90000, "MiniLM model loading");
+  } catch (error) {
+    extractorPromise = null; // let a later attempt retry cleanly
+    throw error;
+  }
 }
 
 export async function embedTexts(texts, onProgress) {
   const extractor = await loadEmbeddingModel(onProgress);
-  const output = await extractor(texts, { pooling: "mean", normalize: true });
+  const output = await withTimeout(
+    extractor(texts, { pooling: "mean", normalize: true }),
+    30000,
+    "MiniLM embedding",
+  );
   return output.tolist();
 }
 
