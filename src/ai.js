@@ -3,7 +3,10 @@ import { cosineSimilarity, tfidfSearch } from "./study-engine.js";
 // A real embedding model runs in the student's browser. This matters for a
 // hackathon demo and for the student: no server, no API key, and private
 // notes never leave the device in the default mode.
-const MODEL_ID = "onnx-community/all-MiniLM-L6-v2-ONNX";
+// Xenova build on purpose: it ships onnx/model_quantized.onnx, the q8 file
+// Transformers.js asks for. The onnx-community build has no q8 file, so the
+// model request 404s and loading hangs at "100%".
+const MODEL_ID = "Xenova/all-MiniLM-L6-v2";
 let extractorPromise = null;
 
 // A model that downloads but never starts (seen in a cloud browser, stuck at
