@@ -173,9 +173,36 @@ $("sampleBtn").addEventListener("click", () => {
   $("notes").value = sampleNotes;
   setStatus("Sample biology notes loaded. Build the tutor to try the full loop.");
 });
+async function readPdf(file) {
+  const pdfjs = await import(
+    "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs"
+  );
+  pdfjs.GlobalWorkerOptions.workerSrc =
+    "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs";
+  const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  const pages = [];
+  for (let number = 1; number <= pdf.numPages; number += 1) {
+    const page = await pdf.getPage(number);
+    const content = await page.getTextContent();
+    pages.push(content.items.map((item) => item.str + (item.hasEOL ? "\n" : " ")).join(""));
+  }
+  return pages.join("\n\n");
+}
+
 $("fileInput").addEventListener("change", async (event) => {
   const [file] = event.target.files;
-  if (file) $("notes").value = await file.text();
+  if (!file) return;
+  setStatus(`Reading ${file.name} in your browser…`);
+  try {
+    $("notes").value = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")
+      ? await readPdf(file)
+      : await file.text();
+    setStatus($("notes").value.trim()
+      ? "Notes loaded. Build the tutor when ready."
+      : "No text layer found. Scanned PDFs need OCR; please paste the text instead.");
+  } catch {
+    setStatus("That file could not be read here. Please paste its text instead.");
+  }
 });
 $("buildBtn").addEventListener("click", buildTutor);
 $("askBtn").addEventListener("click", askNotes);

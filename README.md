@@ -58,5 +58,6 @@ prototype code was reused.
 
 - Transformers.js (`@huggingface/transformers`) from jsDelivr
 - `onnx-community/all-MiniLM-L6-v2-ONNX` model from Hugging Face
+- Mozilla PDF.js for text-based PDF notes (scanned PDFs still need OCR)
 - Optional Google Gemini API, only with the user's own key
 - Otherwise plain HTML, CSS and JavaScript
