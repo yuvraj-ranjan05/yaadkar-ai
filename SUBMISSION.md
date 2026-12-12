@@ -2,12 +2,12 @@
 
 ## Project
 
-**YaadPakka AI — Padho. Samjho. Yaad karo.**
+**Ira AI — Padho. Samjho. Yaad karo.**
 
 ## Short description
 
 Students often have notes but still forget them because rereading feels like
-learning. YaadPakka AI turns a student's own PDF or pasted material into a
+learning. Ira AI turns a student's own PDF or pasted material into a
 complete study loop: key concepts, source-backed semantic answers, a
 closed-book quiz, teach-back checking and a spaced revision plan before the
 exam. A MiniLM embedding model runs directly in the browser, so the default
@@ -27,7 +27,7 @@ those passages.
 - **1:20–1:55 — Recall:** Answer the closed-book quiz and show feedback.
 - **1:55–2:25 — Teach back:** Write an imperfect answer and show covered and
   missing ideas.
-- **2:25–2:50 — Revise and close:** Show the spaced plan. "YaadPakka does not
+- **2:25–2:50 — Revise and close:** Show the spaced plan. "Ira does not
   just answer. It makes the student remember."
 
 Record the real deployed app. Do not show an API key. If MiniLM is slow on

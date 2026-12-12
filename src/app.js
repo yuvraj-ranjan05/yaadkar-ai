@@ -129,7 +129,7 @@ async function askNotes() {
     $("answer").className = `answer${weak ? " warning" : ""}`;
     $("answer").innerHTML = `
       <strong>${escapeHTML(engine)}</strong>
-      ${weak ? "<p>This match is weak, so YaadPakka will not present it as a certain answer.</p>" : ""}
+      ${weak ? "<p>This match is weak, so Ira will not present it as a certain answer.</p>" : ""}
       ${explanation ? `<p>${escapeHTML(explanation)}</p>` : "<p>The strongest source passages are below. Add your own Gemini key above only if you want a generated from-zero explanation.</p>"}
       ${results.map((result) => `
         <div class="source"><b>Source ${result.id}</b> · match ${result.score.toFixed(2)}
@@ -156,7 +156,7 @@ function checkQuiz() {
       : `Answer: ${question.answer}. Source: ${question.source}`;
   });
   $("score").textContent = `${score}/${state.quiz.length}`;
-  localStorage.setItem("yaadpakka-last-score", `${score}/${state.quiz.length}`);
+  localStorage.setItem("ira-last-score", `${score}/${state.quiz.length}`);
 }
 
 async function checkTeachBack() {

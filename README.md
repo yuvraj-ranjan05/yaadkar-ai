@@ -1,11 +1,11 @@
-# YaadPakka AI
+# Ira AI
 
 An AI tutor built from a student's own study material for the Edvinci AI
-Hackathon 2026 (PS-01).
+Hackathon 2026 (PS-01). Ira is a Vedic name linked to speech and knowledge.
 
 Many students do not fail because notes are unavailable. They fail because
 they read passively, cannot find the important part again, and forget it
-before the exam. YaadPakka turns pasted or uploaded notes into a study loop:
+before the exam. Ira turns pasted or uploaded notes into a study loop:
 
 1. understand the material in small pieces,
 2. ask questions and see the exact source passages,
