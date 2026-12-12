@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="YaadKar AI turns your own notes into explanations, active recall and a revision plan.">
+  <title>YaadKar AI — Padho. Samjho. Yaad karo.</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <nav><strong>YaadKar <span>AI</span></strong><small>Edvinci PS-01 · Notes stay in your browser</small></nav>
+    <div class="hero-copy">
+      <p class="eyebrow">Your notes. Your tutor. Your memory.</p>
+      <h1>Padho. Samjho.<br><em>Yaad karo.</em></h1>
+      <p>Paste study material and turn passive reading into source-backed answers,
+        closed-book questions and a revision plan that finishes before your exam.</p>
+    </div>
+    <div class="loop" aria-label="Study loop">
+      <span>1 Understand</span><span>2 Recall</span><span>3 Check</span><span>4 Revise</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card input-card">
+      <div class="section-head">
+        <div><p class="step">Step 1</p><h2>Give YaadKar your notes</h2></div>
+        <button id="sampleBtn" class="ghost" type="button">Try sample notes</button>
+      </div>
+      <label for="notes">Paste text, or upload a .txt / .md file</label>
+      <textarea id="notes" rows="10" placeholder="Paste a chapter, lecture notes or revision material here…"></textarea>
+      <div class="row wrap">
+        <input id="fileInput" type="file" accept=".txt,.md,text/plain,text/markdown">
+        <label>Exam date <input id="examDate" type="date"></label>
+        <label>Minutes/day <input id="minutes" type="number" min="10" max="300" value="45"></label>
+        <button id="buildBtn" class="primary" type="button">Build my tutor</button>
+      </div>
+      <p id="status" class="status" role="status">The semantic AI model downloads once, then runs in this browser. TF-IDF keeps the app working if it cannot.</p>
+    </section>
+
+    <section id="workspace" class="hidden">
+      <div class="stats" id="stats"></div>
+
+      <section class="grid two">
+        <article class="card">
+          <p class="step">Understand</p><h2>What matters most</h2>
+          <div id="concepts" class="chips"></div>
+          <h3>Source summary</h3>
+          <ul id="summary" class="clean-list"></ul>
+          <p class="hint">These are real sentences selected from your notes, not invented summary text.</p>
+        </article>
+
+        <article class="card">
+          <p class="step">Ask</p><h2>Question your notes</h2>
+          <label for="question">What are you stuck on?</label>
+          <textarea id="question" rows="3" placeholder="Example: Why does chlorophyll matter?"></textarea>
+          <div class="row wrap">
+            <select id="language" aria-label="Explanation language">
+              <option>Simple English</option><option>Hinglish</option><option>Hindi</option>
+            </select>
+            <button id="askBtn" class="primary" type="button">Find the answer</button>
+          </div>
+          <details>
+            <summary>Optional: from-zero Gemini explanation</summary>
+            <p class="hint">Use your own Gemini API key. It stays only in this page's memory and goes directly to Google.</p>
+            <input id="geminiKey" type="password" autocomplete="off" placeholder="Your Gemini API key">
+          </details>
+          <div id="answer" class="answer"></div>
+        </article>
+      </section>
+
+      <section class="grid two">
+        <article class="card">
+          <div class="section-head">
+            <div><p class="step">Recall</p><h2>Closed-book quiz</h2></div>
+            <strong id="score"></strong>
+          </div>
+          <div id="quiz"></div>
+          <button id="checkQuizBtn" class="primary" type="button">Check quiz</button>
+        </article>
+
+        <article class="card">
+          <p class="step">Teach back</p><h2>Explain it yourself</h2>
+          <p id="teachPrompt"></p>
+          <textarea id="teachAnswer" rows="6" placeholder="Write from memory. Short and imperfect is fine."></textarea>
+          <button id="teachBtn" class="primary" type="button">Check my answer</button>
+          <div id="teachResult" class="answer"></div>
+        </article>
+      </section>
+
+      <section class="card">
+        <p class="step">Revise</p><h2>Your spaced revision plan</h2>
+        <div id="plan" class="plan"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer>Built during Edvinci AI Hackathon 2026 · MiniLM in-browser AI · Sources shown, weak matches labelled</footer>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
